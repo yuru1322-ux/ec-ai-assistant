@@ -6,3 +6,7 @@ google-oauth-client.json
 google-oauth-token.json
 images/
 logs/
+
+# template composer
+composer/models/
+composer/cache/

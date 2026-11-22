@@ -230,6 +230,18 @@ Current shop files are in `src/shops/`:
 
 Do not weaken these dedicated paths. For Selfridges, automatic scraping is intentionally disabled and should stop with `要確認：Selfridgesページ取得不可`.
 
+## Template Image Composer
+
+`composer/` is a separate tool that pastes background-removed product images from
+`images/{row}/` onto brand templates and saves `images/{row}/template_01.jpg`.
+It reads the sheet (B, C, I columns) with `values.get` only and never writes to it.
+
+- Rules live in `docs/template-composition.md`. Add each brand/category rule there when
+  the user gives it; do not invent rules for categories the user has not specified.
+- Its dependencies (`sharp`, `onnxruntime-node`) are installed in `composer/` only.
+  The root `Do not run npm install` rule still applies to the project root.
+- `composer/models/` (BiRefNet, ~1GB) and `composer/cache/` are git-ignored.
+
 ## Commit And Push
 
 Before commit or push:

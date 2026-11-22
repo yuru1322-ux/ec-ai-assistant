@@ -1,0 +1,15 @@
+{
+  "name": "buyma-template-composer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "images/{行番号}/ の商品画像をブランドテンプレートに背景透過で合成する（パイプラインとは別ツール）",
+  "type": "commonjs",
+  "scripts": {
+    "compose": "node src/index.js",
+    "model:download": "node scripts/download-model.js"
+  },
+  "dependencies": {
+    "onnxruntime-node": "1.17.3",
+    "sharp": "0.33.5"
+  }
+}
