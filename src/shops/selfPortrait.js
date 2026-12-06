@@ -370,6 +370,17 @@ async function dismissCookieOverlay(page) {
       await page.waitForTimeout(500);
     }
   }
+  await dismissCountryConfirmation(page);
+}
+
+// Since 2026-12 the site shows a "You're shopping in Japan — Confirm / Change country"
+// modal whose backdrop covers the SIZE GUIDE button. Its Confirm button switches the
+// store to Japan (JPY), so it must not be clicked: the modal is removed from the page
+// instead, leaving the UK / £ store as it is.
+async function dismissCountryConfirmation(page) {
+  await page.evaluate(() => {
+    document.querySelectorAll('country-confirmation, .sec-CountryConfirm').forEach((element) => element.remove());
+  }).catch(() => {});
 }
 
 function toSelfPortraitHighQualityUrl(imageUrl) {
@@ -405,12 +416,15 @@ function formatGarmentMeasurements(rows) {
     const measurements = rows.slice(1)
       .map((row) => {
         const label = row[0];
-        const value = row[index + 1];
+        // Since 2026-12 the cells carry the unit ("125 Centimetres"); keep the number only.
+        const value = String(row[index + 1] || '').replace(/\s*(?:centimet(?:re|er)s?|cm)\s*$/i, '').trim();
         return label && value ? `${label} ${value}cm` : '';
       })
       .filter(Boolean)
       .join('／');
-    return measurements ? `UK${size}：${measurements}` : '';
+    // Numeric sizes are UK sizes; letter sizes ("S（8~10）") already say what they are.
+    const sizeLabel = /^\d/.test(size) ? `UK${size}` : size;
+    return measurements ? `${sizeLabel}：${measurements}` : '';
   }).filter(Boolean).join('\n');
 }
 
