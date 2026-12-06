@@ -9,6 +9,7 @@ const { scrapeProductPage, scrapeImagesFromUrl } = require('./scraper');
 const { downloadImages, saveSizeGuideImage } = require('./images');
 const { generateBuymaContent } = require('./openaiClient');
 const { calculatePricing, applyNoteDiscount, describeNoteDiscountForManualCost } = require('./pricing');
+const { extractSizeStock, detectGender, formatRecordBlock } = require('./stockGender');
 
 const A_COLUMN_ACCESS_FAILURE_STATUS = '要確認：A列の商品情報取得に失敗しました';
 const INFO_SOURCE_ACCESS_FAILURE_STATUS = '要確認：情報取得元URL（N列）の商品情報取得に失敗しました';
@@ -65,6 +66,15 @@ async function processProduct({ browser, sheets, settings, product }) {
       }
       extraNotes.push(scraped.status || scraped.reason || A_COLUMN_ACCESS_FAILURE_STATUS);
       scraped = {};
+    }
+
+    // Per-size stock is read from the A-column page only (the shop we buy
+    // from), while the page is still on the product. Best-effort: a failure
+    // here is recorded as "取得できず" and never aborts the row.
+    let sizeStock = { sizes: [], source: '' };
+    if (scraped && Object.keys(scraped).length > 0) {
+      sizeStock = await extractSizeStock(page, scraped)
+        .catch((error) => ({ sizes: [], source: '', error: error.message }));
     }
 
     let infoSourceUrl = '';
@@ -179,10 +189,15 @@ async function processProduct({ browser, sheets, settings, product }) {
       ...pricing.errors
     ]);
     const sheetTitle = formatSheetTitle(generated, productName);
+    // Record-only block appended to column F (not for the BUYMA comment).
+    const recordBlock = formatRecordBlock({
+      gender: detectGender({ url: product.url, note: product.note, scraped: merged }),
+      stock: sizeStock
+    });
     await writeResult(sheets, product.rowNumber, {
       cost: costResult.warning ? '' : costResult.cost,
       title: sheetTitle,
-      description: [generated.description, generated.productDetails].filter(Boolean).join('\n\n'),
+      description: [generated.description, generated.productDetails, recordBlock].filter(Boolean).join('\n\n'),
       imageFileNames,
       status: finalStatus,
       category: pricing.category,

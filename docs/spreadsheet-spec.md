@@ -128,6 +128,21 @@ The code writes each output column individually using `values.batchUpdate`, avoi
 - D is numeric GBP cost. For EUR products, the product price is converted to GBP before writing.
 - E currently receives up to five BUYMA generated title candidates joined by newlines.
 - F receives generated `description` and `productDetails`, separated by a blank line.
+- F then receives a record-only block (`src/stockGender.js`), also after a blank line. It is
+  for BUYMA listing work and must NOT be copied into the BUYMA product comment:
+
+  ```text
+  【記録用・BUYMA商品コメントには載せない】
+  メンズ判定：レディース（判定元：メンズ表記なし）
+  在庫：S 在庫あり／M 売り切れ／L 在庫あり（取得元：Shopify商品データ）
+  ```
+
+  - メンズ判定 priority: C-column instruction (メンズ/レディース/ユニセックス) > A-column URL
+    tokens (men/women/homme/uomo/…) > scraped category text. With no men's signal it is
+    recorded as レディース（判定元：メンズ表記なし）.
+  - 在庫 is read from the A-column page only (never the N-column shop). Sources in order:
+    shop-specific `sizeVariants` > Shopify `/products/<handle>.js` > JSON-LD offers/hasVariant >
+    a size `<select>`. When none works it records `在庫：取得できず（要確認）`.
 - G receives saved product image file names only, sorted by file name.
 - H receives status and warnings/errors.
 - I receives the shipping category used for international shipping.

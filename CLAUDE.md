@@ -98,6 +98,8 @@ END_ROW=2
 - Calculates GBP-based costs, international shipping, listing price, and profit rate.
 - Handles EUR product price conversion to GBP using `EUR_GBP_RATE`.
 - Saves Self-Portrait garment measurement screenshots as `size_guide.jpg`.
+- Appends a record-only block to column F with men's/women's judgement and per-size
+  stock (`src/stockGender.js`). This block is never copied into the BUYMA product comment.
 
 ## Important Prohibitions
 
