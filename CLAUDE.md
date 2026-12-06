@@ -23,6 +23,8 @@ Read these files before changing code:
 8. `prompts/buyma-generation.md`
 9. Relevant files under `src/`
 
+For BUYMA listing work (browser), read `docs/buyma-listing.md`.
+
 Current code is authoritative when README or older notes disagree with implementation.
 
 ## Environment
@@ -243,6 +245,18 @@ It reads the sheet (B, C, I columns) with `values.get` only and never writes to 
 - Its dependencies (`sharp`, `onnxruntime-node`) are installed in `composer/` only.
   The root `Do not run npm install` rule still applies to the project root.
 - `composer/models/` (BiRefNet, ~1GB) and `composer/cache/` are git-ignored.
+
+## BUYMA Listing (Claude in Chrome)
+
+The third process, after scraping (`npm start`) and template composition (`composer/`),
+is filling the BUYMA listing form in the user's logged-in Chrome. The full procedure and
+per-field rules are in `docs/buyma-listing.md`.
+
+- Stop at 下書き保存. Never press 「入力内容を確認する」 (the publish path).
+- One listing at a time. No rapid or bulk BUYMA access (account-restriction risk).
+- Confirm with the user before listing a product that may already be listed.
+- Open each listing in a new tab. BUYMA's "Leave site?" prompt blocks in-tab navigation
+  and tab closing; ask the user to close finished tabs.
 
 ## Commit And Push
 
