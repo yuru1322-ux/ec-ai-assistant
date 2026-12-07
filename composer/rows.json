@@ -1,0 +1,92 @@
+{
+  "24": {
+    "handle": "cyndi-spot-jacquard-mini-dress",
+    "closeKeepTop": 0.85
+  },
+  "26": {
+    "handle": "samantha-sequin-mini-dress",
+    "closeKeepTop": 0.85
+  },
+  "30": {
+    "handle": "parkside-jacquard-mini-dress",
+    "closeKeepTop": 0.85
+  },
+  "31": {
+    "handle": "estate-jacquard-mini-dress",
+    "closeKeepTop": 0.85
+  },
+  "32": {
+    "handle": "legacy-jacquard-mini-dress",
+    "closeKeepTop": 0.85
+  },
+  "34": {
+    "handle": "dynasty-check-jacket",
+    "closeKeepTop": 0.72
+  },
+  "36": {
+    "handle": "heiress-tassel-mini-dress",
+    "closeKeepTop": 0.85
+  },
+  "37": {
+    "handle": "alexis-jacquard-mini-dress",
+    "closeKeepTop": 0.85
+  },
+  "38": {
+    "handle": "rumour-satin-bow-blouse",
+    "closeKeepTop": 0.85
+  },
+  "39": {
+    "handle": "alexis-jacquard-jacket",
+    "closeKeepTop": 0.85
+  },
+  "42": {
+    "handle": "mirage-velvet-jacket",
+    "closeKeepTop": 0.85
+  },
+  "44": {
+    "handle": "jewels-jacquard-mini-dress",
+    "closeKeepTop": 0.72
+  },
+  "46": {
+    "handle": "darling-lame-bow-blouse",
+    "closeKeepTop": 0.85
+  },
+  "47": {
+    "handle": "escapade-fringe-cropped-jacket",
+    "closeKeepTop": 0.85
+  },
+  "48": {
+    "handle": "starlet-textured-blouse",
+    "closeKeepTop": 0.85
+  },
+  "49": {
+    "handle": "moonlight-jacquard-mini-dress",
+    "closeKeepTop": 0.85
+  },
+  "50": {
+    "handle": "spectacle-texture-mini-dress",
+    "closeKeepTop": 0.85
+  },
+  "51": {
+    "handle": "diane-zebra-mini-dress",
+    "closeKeepTop": 0.85
+  },
+  "52": {
+    "handle": "jewels-trim-jeans",
+    "close": "05_sub.jpg",
+    "closeKeepTop": 1
+  },
+  "53": {
+    "handle": "vanity-lace-top",
+    "closeKeepTop": 0.85
+  },
+  "55": {
+    "handle": "kimberly-embellished-mini-dress",
+    "closeKeepTop": 0.72
+  },
+  "57": {
+    "handle": "poise-jacquard-mini-dress",
+    "closeKeepTop": 0.85
+  },
+  "_comment": "行ごとの画像指定（ブランドの基本と違う画像・大きさを使う行だけ）。handle（A列URLの商品名部分）が一致する行にだけ使う。close/full＝使う画像、closeKeepTop＝アップに使う画像の上から何割を残すか、closeHeight＝この行だけのアップの高さ（画面比）。Sister Jane は01が膝下まで（0.72）・膝上まで（0.85）の行は、41行目（全身の01を0.6）と顔の大きさがそろうように残す範囲を広げている。52行目は01・05とも顔がなく01ではロゴが入らないため、05を高さいっぱいで使う（2026-12-07）。"
+}

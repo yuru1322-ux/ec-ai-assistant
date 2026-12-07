@@ -1,5 +1,5 @@
 {
-  "_comment": "ブランドごとのテンプレート素材。キーはシートB列を小文字・英数字のみにしたもの。logoWidth700 は元テンプレート（700px）上のロゴ幅で、出力サイズに比例させて固定する。 images はそのブランドでいつも使う画像番号（任意）、closeShrink は顔ありのアップがロゴの場所をふさぐときに高さを下げる（任意）。",
+  "_comment": "ブランドごとのテンプレート素材。キーはシートB列を小文字・英数字のみにしたもの。logoWidth700 は元テンプレート（700px）上のロゴ幅で、出力サイズに比例させて固定する。任意: images＝そのブランドでいつも使う画像（close/full、closeKeepTop＝アップに使う画像の上から何割を残すか）、closeHeight＝アップの高さ（画面比）、closeShrink＝ロゴが入らないときアップを小さくする、closeAlignTop＝アップの頭を画面上端に合わせる、closeMaxCrop＝アップが左にはみ出してよい割合、logoCenter＝ロゴを画面上部の中央に置く、logoMaxTop＝ロゴを置いてよい一番下の位置（画面比）。",
   "selfportrait": {
     "name": "self-portrait",
     "background": "templates/self-portrait背景.png",
@@ -12,9 +12,13 @@
     "logo": "templates/Sister Janeロゴ.svg",
     "logoWidth700": 291,
     "images": {
-      "close": "05_sub.jpg",
-      "full": "04_sub.jpg"
+      "close": "01_main.jpg",
+      "full": "04_sub.jpg",
+      "closeKeepTop": 0.6
     },
-    "closeShrink": true
+    "logoCenter": true,
+    "closeAlignTop": true,
+    "closeMaxCrop": 0.35,
+    "logoMaxTop": 0.03
   }
 }

@@ -53,9 +53,13 @@ async function profile(buf) {
  * @param {Buffer} p.full     full-body cutout (RGBA, trimmed)
  * @param {Buffer} p.logo     logo at its fixed size (RGBA, trimmed)
  * @param {number} [p.closeH] close-up height (px); defaults to the full canvas height
+ * @param {boolean} [p.logoCenter] keep the logo at the horizontal centre of the canvas
+ * @param {boolean} [p.closeAlignTop] a shorter close-up keeps its head on the canvas top instead of the bottom edge
+ * @param {number} [p.closeMaxCrop] share of the close-up allowed off the left edge
+ * @param {number} [p.logoMaxTop] lowest logo position (share of the canvas height)
  * @returns {{ layers: object[], report: object }}
  */
-async function layout({ size: S, close, full, logo, closeH = S }) {
+async function layout({ size: S, close, full, logo, closeH = S, logoCenter = false, closeAlignTop = false, closeMaxCrop = RULES.close.maxCrop, logoMaxTop = RULES.logo.maxTop }) {
   const px = (f) => Math.round(f * S);
   const W = RULES.weight;
 
@@ -64,7 +68,7 @@ async function layout({ size: S, close, full, logo, closeH = S }) {
   // Close-up: source top on the canvas top at full height. A shorter close-up (closeH < S) sits
   // on the bottom edge, leaving its top free (used for waist-up shots with the face in frame).
   const closeR = await resizeH(close, closeH);
-  const cTop = S - closeH;
+  const cTop = closeAlignTop ? 0 : S - closeH;
   const fp = await profile(fullR), cp = await profile(closeR);
   const { width: lw, height: lh } = await sharp(logo).metadata();
   const side = px(RULES.logo.minSide), edge = px(RULES.logo.edge);
@@ -85,16 +89,20 @@ async function layout({ size: S, close, full, logo, closeH = S }) {
   let best = null;
   // A close-up wider than the canvas gap starts already cropped; the search still bounds it.
   for (let fx = Math.min(fIdeal, S - fp.w); cropRight(fx) <= RULES.full.maxCrop; fx += 4) {
-    for (let cx = cIdeal; cropLeft(cx) <= RULES.close.maxCrop; cx -= 4) {
+    for (let cx = cIdeal; cropLeft(cx) <= closeMaxCrop; cx -= 4) {
       let overlap = 0;
       for (let y = 0; y < S; y++) overlap += Math.max(0, Math.min(closeRight(y, cx), S) - Math.max(fullLeft(y, fx), 0));
       // Highest spot in the top band where the logo fits between the two with air on both
       // sides, centred in that gap.
       let logoPos = null;
-      for (let y = edge; y <= px(RULES.logo.maxTop); y += 2) {
+      for (let y = edge; y <= px(logoMaxTop); y += 2) {
         let L = edge, R = S - edge;
         for (let r = y; r < y + lh; r++) { L = Math.max(L, closeRight(r, cx)); R = Math.min(R, fullLeft(r, fx)); }
-        if (R - L - lw >= 2 * side) { logoPos = { x: Math.round((L + R - lw) / 2), y, air: Math.round((R - L - lw) / 2) }; break; }
+        if (logoCenter) {
+          // Fixed at the horizontal centre of the canvas, still clear of both models.
+          const x = Math.round((S - lw) / 2);
+          if (x - L >= side && R - (x + lw) >= side) { logoPos = { x, y, air: Math.min(x - L, R - x - lw) }; break; }
+        } else if (R - L - lw >= 2 * side) { logoPos = { x: Math.round((L + R - lw) / 2), y, air: Math.round((R - L - lw) / 2) }; break; }
       }
       if (!logoPos) continue;
       const cost = W.moveFull * Math.max(0, fx - fIdeal) + W.moveClose * (cIdeal - cx)

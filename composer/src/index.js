@@ -18,6 +18,7 @@ const sharp = require('sharp');
 const config = require(path.join(ROOT, 'src', 'config'));
 const { getSheetsClient } = require(path.join(ROOT, 'src', 'sheets'));
 const brands = require('../brands.json');
+const rowPicks = require('../rows.json');
 const { cutout } = require('./cutout');
 const { selectClothing, selectColorVariant } = require('./select');
 const clothing = require('./layouts/clothing');
@@ -56,7 +57,7 @@ async function readRows(rows) {
   const values = res.data.values || [];
   return rows.map((r) => {
     const v = values[r - min] || [];
-    return { row: r, brand: v[1] || '', note: v[2] || '', category: v[8] || '' };
+    return { row: r, url: v[0] || '', brand: v[1] || '', note: v[2] || '', category: v[8] || '' };
   });
 }
 
@@ -79,20 +80,39 @@ async function composeRow(item, override) {
   // カラバリ: same clothing layout, left and right in different colours.
   const variant = /カラバリ/.test(item.note);
   // A brand may name its usual close-up / full-body files (Sister Jane: always 05 / 04).
-  const picks = { ...(variant ? {} : brand.images || {}), ...override };
+  // Per-product picks (rows.json) are keyed by row but only used while the row still holds the
+  // same product (URL handle), so inserting sheet rows never applies them to another product.
+  const handle = (u) => String(u || '').split('?')[0].replace(/\/+$/, '').split('/').pop();
+  const rowPick = rowPicks[item.row];
+  if (rowPick && rowPick.handle !== handle(item.url)) {
+    return { skip: `rows.json の${item.row}行目は別の商品（${rowPick.handle}）の指定です。rows.json を直してください` };
+  }
+  const picks = { ...(variant ? {} : brand.images || {}), ...(rowPick || {}), ...override };
   const sel = variant ? await selectColorVariant(dir, picks) : await selectClothing(dir, picks);
   if (variant && !override.close && !override.full && (sel.groups || []).length !== 2) {
     return { skip: `カラバリの2色の境目を判定できません（${sel.groups.map((g) => g.join(' ')).join(' / ')}）。--close / --full で指定してください` };
   }
   if (!sel.full || !sel.close) return { skip: `アップ／全身の画像を判定できません（${sel.files.map((x) => `${path.basename(x.f)}:${x.top ? '上端切れ' : '全体'}`).join(', ')}）` };
 
-  const [close, full, logo] = [await cutout(sel.close), await cutout(sel.full), await logoAt(brand)];
+  let [close, full, logo] = [await cutout(sel.close), await cutout(sel.full), await logoAt(brand)];
+  // closeKeepTop: use only the top part of the cutout as the close-up (e.g. the upper body of a
+  // front-facing knee-length shot when the brand's usual close-up is a back or side view).
+  if (picks.closeKeepTop && !override.close) {
+    const m = await sharp(close).metadata();
+    // Two pipelines: sharp runs trim() before extract() within one pipeline.
+    const top = await sharp(close).extract({ left: 0, top: 0, width: m.width, height: Math.round(m.height * picks.closeKeepTop) })
+      .png().toBuffer();
+    close = await sharp(top).trim({ threshold: 1 }).png().toBuffer();
+  }
   // Close-ups with the face in frame (Sister Jane) are wider than chin-cropped ones: when they do
   // not leave room for the logo at full height, shrink them step by step (down to 80%).
-  let placed, closeH = SIZE;
+  let placed, closeH = Math.round(SIZE * (picks.closeHeight || brand.closeHeight || 1));
   for (;;) {
-    try { placed = await clothing.layout({ size: SIZE, close, full, logo, closeH }); break; } catch (e) {
-      if (e.code !== 'LOGO_NO_ROOM' || !brand.closeShrink || closeH - 14 < SIZE * 0.8) throw e;
+    const opts = { closeH, logoCenter: !!brand.logoCenter, closeAlignTop: !!brand.closeAlignTop };
+    if (brand.closeMaxCrop) opts.closeMaxCrop = brand.closeMaxCrop;
+    if (brand.logoMaxTop) opts.logoMaxTop = brand.logoMaxTop;
+    try { placed = await clothing.layout({ size: SIZE, close, full, logo, ...opts }); break; } catch (e) {
+      if (e.code !== 'LOGO_NO_ROOM' || !brand.closeShrink || closeH - 14 < SIZE * 0.7) throw e;
       closeH -= 14;
     }
   }
