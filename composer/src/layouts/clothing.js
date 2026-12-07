@@ -52,15 +52,19 @@ async function profile(buf) {
  * @param {Buffer} p.close    close-up cutout (RGBA, trimmed)
  * @param {Buffer} p.full     full-body cutout (RGBA, trimmed)
  * @param {Buffer} p.logo     logo at its fixed size (RGBA, trimmed)
+ * @param {number} [p.closeH] close-up height (px); defaults to the full canvas height
  * @returns {{ layers: object[], report: object }}
  */
-async function layout({ size: S, close, full, logo }) {
+async function layout({ size: S, close, full, logo, closeH = S }) {
   const px = (f) => Math.round(f * S);
   const W = RULES.weight;
 
   const fTop = px(RULES.full.margin);
   const fullR = await resizeH(full, S - 2 * fTop);
-  const closeR = await resizeH(close, S); // source top on the canvas top, full height
+  // Close-up: source top on the canvas top at full height. A shorter close-up (closeH < S) sits
+  // on the bottom edge, leaving its top free (used for waist-up shots with the face in frame).
+  const closeR = await resizeH(close, closeH);
+  const cTop = S - closeH;
   const fp = await profile(fullR), cp = await profile(closeR);
   const { width: lw, height: lh } = await sharp(logo).metadata();
   const side = px(RULES.logo.minSide), edge = px(RULES.logo.edge);
@@ -69,7 +73,10 @@ async function layout({ size: S, close, full, logo }) {
   const cIdeal = px(RULES.close.leftMargin);
   const cropRight = (left) => Math.max(0, fp.total - fp.cum[Math.max(0, Math.min(fp.w, S - left))]) / fp.total;
   const cropLeft = (left) => (left >= 0 ? 0 : cp.cum[Math.min(cp.w, -left)] / cp.total);
-  const closeRight = (y, cx) => (y < cp.h && cp.maxX[y] >= 0 ? cp.maxX[y] + cx : -Infinity);
+  const closeRight = (y, cx) => {
+    const r = y - cTop;
+    return r >= 0 && r < cp.h && cp.maxX[r] >= 0 ? cp.maxX[r] + cx : -Infinity;
+  };
   const fullLeft = (y, fx) => {
     const r = y - fTop;
     return r >= 0 && r < fp.h && fp.minX[r] >= 0 ? fp.minX[r] + fx : Infinity;
@@ -105,12 +112,12 @@ async function layout({ size: S, close, full, logo }) {
   const { fx, cx, logoPos } = best;
   const cutR = Math.max(0, fx + fp.w - S), cutL = Math.max(0, -cx);
   const fullIn = await sharp(fullR).extract({ left: 0, top: 0, width: fp.w - cutR, height: fp.h }).png().toBuffer();
-  const closeIn = await sharp(closeR).extract({ left: cutL, top: 0, width: cp.w - cutL, height: S }).png().toBuffer();
+  const closeIn = await sharp(closeR).extract({ left: cutL, top: 0, width: cp.w - cutL, height: cp.h }).png().toBuffer();
 
   return {
     layers: [
       { input: fullIn, left: fx, top: fTop },
-      { input: closeIn, left: Math.max(cx, 0), top: 0 }, // close-up in front (HOBBS sample)
+      { input: closeIn, left: Math.max(cx, 0), top: cTop }, // close-up in front (HOBBS sample)
       { input: logo, left: logoPos.x, top: logoPos.y }   // logo always on top
     ],
     report: {

@@ -78,14 +78,26 @@ async function composeRow(item, override) {
   if (!fs.existsSync(dir)) return { skip: '画像フォルダがありません' };
   // カラバリ: same clothing layout, left and right in different colours.
   const variant = /カラバリ/.test(item.note);
-  const sel = variant ? await selectColorVariant(dir, override) : await selectClothing(dir, override);
+  // A brand may name its usual close-up / full-body files (Sister Jane: always 05 / 04).
+  const picks = { ...(variant ? {} : brand.images || {}), ...override };
+  const sel = variant ? await selectColorVariant(dir, picks) : await selectClothing(dir, picks);
   if (variant && !override.close && !override.full && (sel.groups || []).length !== 2) {
     return { skip: `カラバリの2色の境目を判定できません（${sel.groups.map((g) => g.join(' ')).join(' / ')}）。--close / --full で指定してください` };
   }
   if (!sel.full || !sel.close) return { skip: `アップ／全身の画像を判定できません（${sel.files.map((x) => `${path.basename(x.f)}:${x.top ? '上端切れ' : '全体'}`).join(', ')}）` };
 
   const [close, full, logo] = [await cutout(sel.close), await cutout(sel.full), await logoAt(brand)];
-  const { layers, report } = await clothing.layout({ size: SIZE, close, full, logo });
+  // Close-ups with the face in frame (Sister Jane) are wider than chin-cropped ones: when they do
+  // not leave room for the logo at full height, shrink them step by step (down to 80%).
+  let placed, closeH = SIZE;
+  for (;;) {
+    try { placed = await clothing.layout({ size: SIZE, close, full, logo, closeH }); break; } catch (e) {
+      if (e.code !== 'LOGO_NO_ROOM' || !brand.closeShrink || closeH - 14 < SIZE * 0.8) throw e;
+      closeH -= 14;
+    }
+  }
+  const { layers, report } = placed;
+  report.closeHeightPct = Math.round((closeH / SIZE) * 100);
   const out = path.join(dir, OUTPUT_NAME);
   await sharp(path.join(ROOT, brand.background))
     .resize(SIZE, SIZE, { fit: 'cover', kernel: 'lanczos3' })
@@ -111,6 +123,7 @@ async function composeRow(item, override) {
       if (rep.fullCroppedPct) notes.push(`全身の見切れ${rep.fullCroppedPct}%`);
       if (rep.closeCroppedPct) notes.push(`アップの見切れ${rep.closeCroppedPct}%`);
       if (rep.modelsOverlap) notes.push('2人が重なり');
+      if (rep.closeHeightPct < 100) notes.push(`アップの高さ${rep.closeHeightPct}%`);
       console.log(`行${item.row}: 完了${r.variant ? '（カラバリ）' : ''} アップ=${r.close} 全身=${r.full}${notes.length ? ` (${notes.join('、')})` : ''} ${((Date.now() - t0) / 1000).toFixed(0)}秒 → ${path.relative(ROOT, r.out)}`);
     } catch (e) {
       console.log(`行${item.row}: エラー - ${e.message}`);

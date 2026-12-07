@@ -1,9 +1,20 @@
 {
-  "_comment": "ブランドごとのテンプレート素材。キーはシートB列を小文字・英数字のみにしたもの。logoWidth700 は元テンプレート（700px）上のロゴ幅で、出力サイズに比例させて固定する。",
+  "_comment": "ブランドごとのテンプレート素材。キーはシートB列を小文字・英数字のみにしたもの。logoWidth700 は元テンプレート（700px）上のロゴ幅で、出力サイズに比例させて固定する。 images はそのブランドでいつも使う画像番号（任意）、closeShrink は顔ありのアップがロゴの場所をふさぐときに高さを下げる（任意）。",
   "selfportrait": {
     "name": "self-portrait",
     "background": "templates/self-portrait背景.png",
     "logo": "templates/self-portraitロゴ.svg",
     "logoWidth700": 217
+  },
+  "sisterjane": {
+    "name": "Sister Jane",
+    "background": "templates/Sister Jane背景.png",
+    "logo": "templates/Sister Janeロゴ.svg",
+    "logoWidth700": 291,
+    "images": {
+      "close": "05_sub.jpg",
+      "full": "04_sub.jpg"
+    },
+    "closeShrink": true
   }
 }
