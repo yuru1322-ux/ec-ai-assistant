@@ -24,11 +24,13 @@ const { upscale } = require('./upscale');
 const { selectClothing, selectColorVariant } = require('./select');
 const clothing = require('./layouts/clothing');
 const blend = require('./layouts/blend');
+const product = require('./layouts/product');
 
 const SIZE = 1400;
 const OUTPUT_NAME = 'template_01.jpg';
 // シートI列（カテゴリー）→ レイアウト。ルールが決まったものだけ追加する。
-const CATEGORY_LAYOUTS = { 'アパレル': 'clothing' };
+// バッグ・靴は、単品レイアウトの素材（brands.json の product）があるブランドだけ（RICK OWENS の靴）。
+const CATEGORY_LAYOUTS = { 'アパレル': 'clothing', 'バッグ・靴': 'product' };
 
 function parseArgs(argv) {
   const rows = new Set();
@@ -79,6 +81,21 @@ async function composeRow(item, override) {
 
   const dir = path.join(config.imagesDir, String(item.row));
   if (!fs.existsSync(dir)) return { skip: '画像フォルダがありません' };
+
+  // 単品（靴）: one product photo, upscaled 4x, cut out and placed under the logo.
+  if (layoutName === 'product') {
+    if (!brand.product) return { skip: `カテゴリー「${item.category.trim()}」のルールが${brand.name}では未定義` };
+    const src = path.join(dir, override.full || brand.product.image || '01_main.jpg');
+    if (!fs.existsSync(src)) return { skip: `${path.basename(src)} がありません` };
+    const { layers, report } = await product.layout({ size: SIZE, product: await cutout(await upscale(src)), logo: await logoAt(brand) });
+    const out = path.join(dir, OUTPUT_NAME);
+    await sharp(path.join(ROOT, brand.background))
+      .resize(SIZE, SIZE, { fit: 'cover', kernel: 'lanczos3' })
+      .composite(layers)
+      .jpeg({ quality: 95, chromaSubsampling: '4:4:4' })
+      .toFile(out);
+    return { out, close: '-', full: path.basename(src), variant: false, report };
+  }
   // カラバリ: same clothing layout, left and right in different colours.
   const variant = /カラバリ/.test(item.note);
   // A brand may name its usual close-up / full-body files (Sister Jane: always 05 / 04).

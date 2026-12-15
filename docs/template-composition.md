@@ -140,6 +140,18 @@ npm run compose -- 9 --swap     # カラバリの左右の色を入れ替え（1
   生地の柄や細かい模様は少しなめらかになる（12/15 ユーザー了承）。
 - 配置の計算は `composer/src/layouts/blend.js`（`brands.json` の `"layout": "blend"`）。
 
+## RICK OWENS（靴）
+
+2026-12-15 にユーザーが見本（ブーツ1足＋ロゴ）を提供。`composer/src/layouts/product.js`。
+
+- 使う画像：メイン画像（`01_main.jpg`、横向きの1足）だけ。ユーザー指定。
+- 元写真が小さい（832×1109）ので、Real-ESRGAN で4倍に拡大してから背景を透過する。
+- 背景：`templates/RICK OWENS背景.jpg` をそのまま敷く。
+- ロゴ：`templates/RICK OWENSロゴ.svg` はキャンバス全体（700×700）で作られているので、出力幅いっぱいに描いてから文字部分を切り出す（`logoWidth700: 700`）。上部中央、上端は画面の7.5%。
+- 商品：ロゴの下（4%空ける）から下端の5%上までの範囲で、幅は画面の87%までに収まる最大の大きさ。底を下から5%に揃え、横は中央。
+- 重ね順：背景 → 商品 → ロゴ
+- 行64・65で作成。
+
 ## ボトムス・スカート（配置の考え方）
 
 2026-12-09 ユーザー指示（Sister Jane 52行目ジーンズで決定）。ボトムスやスカートはこの配置が望ましい。
@@ -163,9 +175,10 @@ npm run compose -- 9 --swap     # カラバリの左右の色を入れ替え（1
 | self-portrait | `templates/self-portrait背景.png`（1373×1340） | `templates/self-portraitロゴ.svg`（中身は800px画像） | 洋服ルールで試作済み（行2・行5） |
 | Sister Jane | `templates/Sister Jane背景.png`（1856×1856） | `templates/Sister Janeロゴ.svg`（ドット文字＋影、700px基準の幅291） | 行24〜28・30〜57で作成済み（行29は公式から商品削除で画像なし） |
 | GHOSPELL | なし（右の全身写真をそのまま使う）。境目用に `templates/GHOSPELL背景ぼかし.svg` | `templates/GHOSPELLロゴ.svg`（700px基準の幅289） | 行58〜60・62・63で作成済み（行61は公式から商品削除で画像なし） |
+| RICK OWENS | `templates/RICK OWENS背景.jpg`（1400×1400） | `templates/RICK OWENSロゴ.svg`（700×700のキャンバス全体） | 靴（単品レイアウト）。行64・65で作成済み |
 | その他 | `templates/` の「テンプレ」画像はロゴが背景に焼き込まれている | — | 背景とロゴを分けて書き出してもらう必要あり |
 
 ## 未決定（指示待ち）
 
-- 靴、バッグ、アクセサリーのルール
+- 靴（RICK OWENS 以外）、バッグ、アクセサリーのルール
 - テンプレートがないブランドの扱い
