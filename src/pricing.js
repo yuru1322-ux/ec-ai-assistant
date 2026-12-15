@@ -400,9 +400,17 @@ function calculatePricing({ sourceUrl, brandName, costGbp, category, productData
     blockingWarnings.push('要確認：ショップ送料未登録');
   }
 
-  const internationalShippingGbp = isNonUkRow
-    ? NON_UK_INTERNATIONAL_SHIPPING_GBP
-    : calculateInternationalShipping(normalizedCost, categoryResult.category);
+  // A C-column instruction such as "国際送料の欄は40" fixes the GBP amount for
+  // that row and replaces both the category table and the non-UK flat rate.
+  const noteShippingGbp = internationalShippingFromNote(note);
+  const internationalShippingGbp = Number.isFinite(noteShippingGbp)
+    ? noteShippingGbp
+    : isNonUkRow
+      ? NON_UK_INTERNATIONAL_SHIPPING_GBP
+      : calculateInternationalShipping(normalizedCost, categoryResult.category);
+  if (Number.isFinite(noteShippingGbp)) {
+    warnings.push(`国際送料はC列の指示により£${noteShippingGbp}を適用`);
+  }
   if (!Number.isFinite(internationalShippingGbp)) {
     blockingWarnings.push('要確認：カテゴリー判定');
   }
@@ -615,14 +623,15 @@ function resolveShippingCategory({ category, productData = {}, sourceUrl = '' })
   const explicitIsBagOrWalletMix = explicitMatch
     && matchedCategoryKeyword(explicitText, CATEGORY_PATTERNS.革小物)
     && matchedCategoryKeyword(explicitText, CATEGORY_PATTERNS['バッグ・靴']);
-  // Some shops file footwear under a broad clothing category (Collard Manson
-  // gives Dr. Martens x Rick Owens boots the product type `Clothing`, under a
-  // `rick-owens-jackets` collection URL). When the site category says アパレル
-  // but the product name itself names a shoe, the name decides.
-  const nameShoe = explicitMatch && explicitMatch.category === 'アパレル'
-    && matchedCategoryKeyword(normalizeCategoryText(productData.name), CATEGORY_PATTERNS.shoes);
-  if (nameShoe) {
-    return { category: 'バッグ・靴', source: 'product name', matched: nameShoe, possibleLeatherShoes, warnings: [] };
+  // Some shops file shoes and bags under a broad category: Collard Manson
+  // gives Dr. Martens x Rick Owens boots the product type `Clothing`, and
+  // Flannels lists Tiffany tote bags under `Accessories`. When the site
+  // category says アパレル or アクセサリー but the product name itself names a
+  // bag or shoe, the name decides.
+  const nameBagOrShoe = explicitMatch && (explicitMatch.category === 'アパレル' || explicitMatch.category === 'アクセサリー')
+    && matchedCategoryKeyword(normalizeCategoryText(productData.name), CATEGORY_PATTERNS['バッグ・靴']);
+  if (nameBagOrShoe) {
+    return { category: 'バッグ・靴', source: 'product name', matched: nameBagOrShoe, possibleLeatherShoes, warnings: [] };
   }
   // The leather-shoe check scans the description too, so styling copy such as
   // "a crisp blouse, sneakers and a leather jacket" (Sister Jane jeans) trips
@@ -871,6 +880,13 @@ function categoryTextFromUrl(sourceUrl) {
   } catch (_) {
     return '';
   }
+}
+
+const NOTE_INTERNATIONAL_SHIPPING_PATTERN = /国際送料(?:の欄)?\s*(?:は|を|:|：)?\s*[£￡]?\s*(\d+(?:\.\d+)?)/;
+
+function internationalShippingFromNote(note) {
+  const match = String(note || '').normalize('NFKC').match(NOTE_INTERNATIONAL_SHIPPING_PATTERN);
+  return match ? Number(match[1]) : NaN;
 }
 
 function calculateInternationalShipping(costGbp, category) {
