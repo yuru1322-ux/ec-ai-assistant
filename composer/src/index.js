@@ -25,6 +25,7 @@ const { selectClothing, selectColorVariant } = require('./select');
 const clothing = require('./layouts/clothing');
 const blend = require('./layouts/blend');
 const product = require('./layouts/product');
+const wearing = require('./layouts/wearing');
 
 const SIZE = 1400;
 const OUTPUT_NAME = 'template_01.jpg';
@@ -81,6 +82,23 @@ async function composeRow(item, override) {
 
   const dir = path.join(config.imagesDir, String(item.row));
   if (!fs.existsSync(dir)) return { skip: '画像フォルダがありません' };
+
+  // 着用画像（Tiffany のバッグ）: gradient background, a model cutout on the right, the main
+  // product photo enlarged on the left. The model photo is named per row in rows.json (wear).
+  if (brand.layout === 'wearing') {
+    const rowPick = rowPicks[item.row];
+    const handle = (u) => String(u || '').split('?')[0].replace(/\/+$/, '').split('/').pop();
+    if (!rowPick || rowPick.handle !== handle(item.url) || !rowPick.wear) {
+      return { skip: `rows.json に${item.row}行目の着用画像（wear）の指定がありません` };
+    }
+    const wearPath = path.join(dir, override.full || rowPick.wear);
+    const mainPath = path.join(dir, override.close || brand.images?.main || '01_main.jpg');
+    for (const f of [wearPath, mainPath]) if (!fs.existsSync(f)) return { skip: `${path.basename(f)} がありません` };
+    const { background, layers, report } = await wearing.layout({ size: SIZE, model: await cutout(wearPath), product: await cutout(mainPath) });
+    const out = path.join(dir, OUTPUT_NAME);
+    await sharp(background).composite(layers).jpeg({ quality: 95, chromaSubsampling: '4:4:4' }).toFile(out);
+    return { out, close: path.basename(mainPath), full: path.basename(wearPath), variant: false, report };
+  }
 
   // 単品（靴）: one product photo, upscaled 4x, cut out and placed under the logo.
   if (layoutName === 'product') {

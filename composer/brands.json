@@ -1,5 +1,5 @@
 {
-  "_comment": "ブランドごとのテンプレート素材。キーはシートB列を小文字・英数字のみにしたもの。logoWidth700 は元テンプレート（700px）上のロゴ幅で、出力サイズに比例させて固定する。任意: images＝そのブランドでいつも使う画像（close/full、closeKeepTop＝アップに使う画像の上から何割を残すか）、closeHeight＝アップの高さ（画面比）、closeShrink＝ロゴが入らないときアップを小さくする、closeAlignTop＝アップの頭を画面上端に合わせる、closeMaxCrop＝アップが左にはみ出してよい割合、logoCenter＝ロゴを画面上部の中央に置く、logoMaxTop＝ロゴを置いてよい一番下の位置（画面比）。 layout＝\"blend\"（GHOSPELL）：背景画像を使わず、右の全身写真をそのまま敷き、glow（ぼかし素材）で境目を隠して左にアップを重ねる。 upscale＝合成前に元画像をReal-ESRGANで4倍に拡大する（小さい写真しかないブランド用）。 product＝バッグ・靴の単品レイアウト（layouts/product.js）を使う。image＝使う写真（既定 01_main.jpg）。",
+  "_comment": "ブランドごとのテンプレート素材。キーはシートB列を小文字・英数字のみにしたもの。logoWidth700 は元テンプレート（700px）上のロゴ幅で、出力サイズに比例させて固定する。任意: images＝そのブランドでいつも使う画像（close/full、closeKeepTop＝アップに使う画像の上から何割を残すか）、closeHeight＝アップの高さ（画面比）、closeShrink＝ロゴが入らないときアップを小さくする、closeAlignTop＝アップの頭を画面上端に合わせる、closeMaxCrop＝アップが左にはみ出してよい割合、logoCenter＝ロゴを画面上部の中央に置く、logoMaxTop＝ロゴを置いてよい一番下の位置（画面比）。 layout＝\"blend\"（GHOSPELL）：背景画像を使わず、右の全身写真をそのまま敷き、glow（ぼかし素材）で境目を隠して左にアップを重ねる。 upscale＝合成前に元画像をReal-ESRGANで4倍に拡大する（小さい写真しかないブランド用）。 product＝バッグ・靴の単品レイアウト（layouts/product.js）を使う。image＝使う写真（既定 01_main.jpg）。 layout＝\"wearing\"（Tiffany）：テンプレート素材なし。灰色グラデーション背景、右に着用モデル（rows.json の wear）、左に拡大した 01_main。",
   "selfportrait": {
     "name": "self-portrait",
     "background": "templates/self-portrait背景.png",
@@ -40,6 +40,13 @@
     "logoWidth700": 700,
     "product": {
       "image": "01_main.jpg"
+    }
+  },
+  "tiffanyco": {
+    "name": "Tiffany",
+    "layout": "wearing",
+    "images": {
+      "main": "01_main.jpg"
     }
   }
 }
