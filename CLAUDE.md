@@ -254,7 +254,8 @@ per-field rules are in `docs/buyma-listing.md`.
 
 - Stop at 下書き保存. Never press 「入力内容を確認する」 (the publish path).
 - One listing at a time. No rapid or bulk BUYMA access (account-restriction risk).
-- Confirm with the user before listing a product that may already be listed.
+- Relisting a product that is already listed is normal (listings go stale); do not ask first.
+  Give the new listing a title that differs from the existing one.
 - Open each listing in a new tab. BUYMA's "Leave site?" prompt blocks in-tab navigation
   and tab closing; ask the user to close finished tabs.
 
