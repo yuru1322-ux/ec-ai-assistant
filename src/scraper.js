@@ -48,7 +48,8 @@ const {
 const {
   isFlannelsUrl,
   gotoFlannelsViaCurl,
-  extractFlannelsProductDetails
+  extractFlannelsProductDetails,
+  applyFlannelsColcode
 } = require('./shops/flannels');
 const {
   isCruiseFashionUrl,
@@ -275,18 +276,21 @@ async function scrapeProductPage(page, url) {
     };
   }
 
-  const shopImageSources = isVivienne
+  let shopImageSources = isVivienne
     ? await extractVivienneWestwoodImages(page)
     : isHobbs
       ? await extractHobbsLondonImages(page)
       : await extractGenericImages(page);
-  const shopProductDetails = isVivienne
+  let shopProductDetails = isVivienne
     ? await extractVivienneWestwoodProductDetails(page, url)
     : isHobbs
       ? await extractHobbsLondonProductDetails(page, url)
       : isFlannelsUrl(url)
         ? await extractFlannelsProductDetails(page)
         : null;
+  if (isFlannelsUrl(url)) {
+    ({ imageSources: shopImageSources, details: shopProductDetails } = await applyFlannelsColcode(page, url, shopImageSources, shopProductDetails));
+  }
   if (shopProductDetails && shopProductDetails.extractionLog && shopProductDetails.extractionLog.color) {
     const colorLog = shopProductDetails.extractionLog.color;
     const shopName = isHobbs ? 'Hobbs London' : 'Vivienne Westwood';

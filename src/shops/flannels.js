@@ -152,4 +152,63 @@ async function extractFlannelsProductDetails(page) {
   });
 }
 
-module.exports = { isFlannelsUrl, gotoFlannelsViaCurl, extractFlannelsProductDetails };
+// A Flannels colour variant is addressed only by the URL fragment
+// (#colcode=89082411), which never reaches the server: the page always
+// renders its default colour, and for single-Product pages (no ProductGroup
+// hasVariant data) it carries no trace of the other colours at all. The
+// shop's own image CDN names files by colcode (frasersdev/<colcode>_o,
+// _o_a1 ...), so when the URL asks for a colour other than the one the
+// page shows, take that colour's images from the CDN, keeping only the ones
+// that exist, and use the colcode as the product code.
+const FLANNELS_CDN_IMAGE_PATTERN = /(https:\/\/cdn\.media\.amplience\.net\/i\/frasersdev\/)(\d{6,})_/;
+const FLANNELS_IMAGE_SUFFIXES = ['o', 'o_a1', 'o_a2', 'o_a3', 'o_a4', 'o_a5', 'o_a6', 'o_a7', 'o_a8'];
+// Colour names the page cannot supply for a non-default colcode, as
+// confirmed by the user against the shop's images.
+const FLANNELS_CONFIRMED_COLOR_NAMES = {
+  89082411: 'シルバー'
+};
+
+function requestedColcode(url) {
+  const match = String(url || '').match(/#.*colcode=(\d+)/i);
+  return match ? match[1] : '';
+}
+
+async function applyFlannelsColcode(page, url, imageSources, details) {
+  const colcode = requestedColcode(url);
+  const cdnMatch = imageSources.map((image) => String(image.url).match(FLANNELS_CDN_IMAGE_PATTERN)).find(Boolean);
+  if (!colcode || !cdnMatch || cdnMatch[2] === colcode) {
+    return { imageSources, details };
+  }
+
+  const template = imageSources[0] || {};
+  const found = [];
+  for (const suffix of FLANNELS_IMAGE_SUFFIXES) {
+    const imageUrl = `${cdnMatch[1]}${colcode}_${suffix}`;
+    const response = await page.request.head(imageUrl).catch(() => null);
+    if (response && response.ok()) found.push(imageUrl);
+  }
+  console.log(`Flannelsカラー指定: colcode=${colcode}（ページ表示は${cdnMatch[2]}）画像${found.length}枚`);
+  if (found.length === 0) {
+    return { imageSources: [], details: { ...(details || {}), color: '要確認（URL指定の色）', productCode: colcode, sku: colcode } };
+  }
+
+  // An unconfirmed colour is written as 要確認 rather than left empty: an
+  // empty value would let the page's default colour through the merge.
+  const colorName = FLANNELS_CONFIRMED_COLOR_NAMES[colcode] || '要確認（URL指定の色）';
+  return {
+    imageSources: found.map((imageUrl, index) => ({
+      ...template,
+      url: imageUrl,
+      sourceUrl: imageUrl,
+      role: index === 0 ? 'main' : 'sub'
+    })),
+    details: {
+      ...(details || {}),
+      color: colorName,
+      productCode: colcode,
+      sku: colcode
+    }
+  };
+}
+
+module.exports = { isFlannelsUrl, gotoFlannelsViaCurl, extractFlannelsProductDetails, applyFlannelsColcode };
