@@ -19,9 +19,11 @@ const config = require(path.join(ROOT, 'src', 'config'));
 const { getSheetsClient } = require(path.join(ROOT, 'src', 'sheets'));
 const brands = require('../brands.json');
 const rowPicks = require('../rows.json');
-const { cutout } = require('./cutout');
+const { cutout, mask } = require('./cutout');
+const { upscale } = require('./upscale');
 const { selectClothing, selectColorVariant } = require('./select');
 const clothing = require('./layouts/clothing');
+const blend = require('./layouts/blend');
 
 const SIZE = 1400;
 const OUTPUT_NAME = 'template_01.jpg';
@@ -94,6 +96,20 @@ async function composeRow(item, override) {
   }
   if (!sel.full || !sel.close) return { skip: `アップ／全身の画像を判定できません（${sel.files.map((x) => `${path.basename(x.f)}:${x.top ? '上端切れ' : '全体'}`).join(', ')}）` };
 
+  // GHOSPELL: the full-body photo is used as it is, a glow hides the seam (layouts/blend.js).
+  if (brand.layout === 'blend') {
+    // Small shop photos (GHOSPELL 750×1000) are upscaled 4x with Real-ESRGAN before use.
+    const [closeSrc, fullSrc] = brand.upscale ? [await upscale(sel.close), await upscale(sel.full)] : [sel.close, sel.full];
+    const { background, layers, report } = await blend.layout({
+      size: SIZE, fullPath: fullSrc, fullMask: await mask(fullSrc), close: await cutout(closeSrc),
+      glow: await sharp(path.join(ROOT, brand.glow), { density: 300 }).png().toBuffer(),
+      logo: await logoAt(brand), keepTop: rowPick?.closeKeepTop
+    });
+    const out = path.join(dir, OUTPUT_NAME);
+    await sharp({ create: background }).composite(layers).jpeg({ quality: 95, chromaSubsampling: '4:4:4' }).toFile(out);
+    return { out, close: path.basename(sel.close), full: path.basename(sel.full), variant, report };
+  }
+
   let [close, full, logo] = [await cutout(sel.close), await cutout(sel.full), await logoAt(brand)];
   // closeKeepTop: use only the top part of the cutout as the close-up (e.g. the upper body of a
   // front-facing knee-length shot when the brand's usual close-up is a back or side view).
@@ -144,6 +160,9 @@ async function composeRow(item, override) {
       if (rep.closeCroppedPct) notes.push(`アップの見切れ${rep.closeCroppedPct}%`);
       if (rep.modelsOverlap) notes.push('2人が重なり');
       if (rep.closeHeightPct < 100) notes.push(`アップの高さ${rep.closeHeightPct}%`);
+      if (rep.keepTop) notes.push(`アップは上から${Math.round(rep.keepTop * 100)}%`);
+      if (rep.glowOverModel) notes.push(`ぼかしが全身に${rep.glowOverModel}pxかかる`);
+      if (rep.logoTopPct) notes.push(`ロゴ上端${rep.logoTopPct}%`);
       console.log(`行${item.row}: 完了${r.variant ? '（カラバリ）' : ''} アップ=${r.close} 全身=${r.full}${notes.length ? ` (${notes.join('、')})` : ''} ${((Date.now() - t0) / 1000).toFixed(0)}秒 → ${path.relative(ROOT, r.out)}`);
     } catch (e) {
       console.log(`行${item.row}: エラー - ${e.message}`);

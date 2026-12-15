@@ -20,4 +20,17 @@ async function cutout(srcPath) {
   return buf;
 }
 
-module.exports = { cutout };
+// The subject's alpha at the source photo's own size and position (not trimmed), for layouts
+// that place the photo itself and need to know where the model stands in it.
+async function mask(srcPath) {
+  const hash = crypto.createHash('sha1').update(fs.readFileSync(srcPath)).digest('hex');
+  const cached = path.join(CACHE_DIR, `${hash}.mask.png`);
+  if (fs.existsSync(cached)) return fs.readFileSync(cached);
+
+  const buf = await sharp(await removeBg(srcPath)).extractChannel(3).png().toBuffer();
+  fs.mkdirSync(CACHE_DIR, { recursive: true });
+  fs.writeFileSync(cached, buf);
+  return buf;
+}
+
+module.exports = { cutout, mask };

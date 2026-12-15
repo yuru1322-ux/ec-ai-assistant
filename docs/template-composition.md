@@ -10,7 +10,7 @@
 
 ```bash
 cd /Users/yuika/Documents/EC/composer
-npm run model:download          # 初回のみ。背景透過モデル（約1GB）を composer/models/ に保存
+npm run model:download          # 初回のみ。背景透過モデル（約1GB）と超解像モデル（約34MB）を composer/models/ に保存
 npm run compose -- 2-15         # 行2〜15を作成
 npm run compose -- 2 5 8        # 指定行のみ
 npm run compose -- 5 --close 05_sub.jpg --full 01_main.jpg   # 使う画像を手動指定（1行のみ）
@@ -32,6 +32,7 @@ npm run compose -- 9 --swap     # カラバリの左右の色を入れ替え（1
 | `composer/src/index.js` | 行指定で実行する入口、カテゴリー→レイアウトの対応 |
 | `composer/src/select.js` | アップ／全身の画像選び（被写体が上端で切れているか） |
 | `composer/src/layouts/clothing.js` | 洋服ルールの配置計算 |
+| `composer/src/layouts/blend.js` | 写真をそのまま敷くブランド（GHOSPELL）の配置計算 |
 | `composer/src/birefnet.js`, `cutout.js` | 背景透過とキャッシュ |
 
 ## 共通
@@ -121,6 +122,24 @@ npm run compose -- 9 --swap     # カラバリの左右の色を入れ替え（1
 行番号ごとに `close` / `full` / `closeKeepTop` / `closeHeight` を指定できる。`handle`（A列URLの商品名部分）が
 シートの行と一致するときだけ使い、違えばスキップして知らせる（シートに行を挿入しても別の商品に当たらない）。
 
+## GHOSPELL（洋服）
+
+2026-12-15 ユーザー指示（完成イメージのスクリーンショットで決定）。背景テンプレートは使わず、写真そのものを敷く。
+
+- **左は01（メイン）を背景透過して拡大、右は02（正面の全身）を写真のまま**使う（`brands.json` の `images`）。
+- 重ね順は下から **全身の写真 → ぼかし素材 → 左のアップ → ロゴ**。ロゴは**左右中央**。
+- 右の写真は**モデルの頭と足元が画面の上下の縁につくまで拡大**する（上下0.5%）。モデルの中心を左から80%に置く（右端からはみ出さない範囲）。
+- ぼかし（`templates/GHOSPELL背景ぼかし.svg`）は右の写真の左端の切れ目を隠す位置に置き、右のモデルの手前で薄くなるようにする。
+  素材は上下もフェードしているので、画面より縦に20%大きくして上下のフェードを画面外に出す（出さないと上端に切れ目の縦線が出た）。
+- 左のアップは**01の頭〜腰（上から45%）を高さいっぱいに拡大**し、頭を上端・腰を下端に合わせる（12/15ユーザー指示）。ロゴ（上から10%付近、5〜18%で探す）に
+  かかる場合は、左へはみ出させる（30%まで）→ 残す範囲を広げて拡大率を下げる、の順で調整する。
+- 01がもともと太もも上までの写真の商品は、腰が下端に来るよう `rows.json` の `closeKeepTop` で残す範囲を指定する（60行目は0.72）。
+- **元画像は750×1000pxと小さい**（Sister Jane・GHOSPELL公式とも同じ。ファイル名に LowRes）。そのまま拡大すると粗いので、合成前に
+  Real-ESRGAN x4plus（BSD-3-Clause、ONNX版 `julienkay/Real-ESRGAN-onnx`、`composer/models/realesrgan-x4plus.onnx`）で4倍に拡大する
+  （`brands.json` の `"upscale": true`、`composer/src/upscale.js`）。1枚約3分20秒、結果は `composer/cache/` に保存。
+  生地の柄や細かい模様は少しなめらかになる（12/15 ユーザー了承）。
+- 配置の計算は `composer/src/layouts/blend.js`（`brands.json` の `"layout": "blend"`）。
+
 ## ボトムス・スカート（配置の考え方）
 
 2026-12-09 ユーザー指示（Sister Jane 52行目ジーンズで決定）。ボトムスやスカートはこの配置が望ましい。
@@ -143,9 +162,10 @@ npm run compose -- 9 --swap     # カラバリの左右の色を入れ替え（1
 |---|---|---|---|
 | self-portrait | `templates/self-portrait背景.png`（1373×1340） | `templates/self-portraitロゴ.svg`（中身は800px画像） | 洋服ルールで試作済み（行2・行5） |
 | Sister Jane | `templates/Sister Jane背景.png`（1856×1856） | `templates/Sister Janeロゴ.svg`（ドット文字＋影、700px基準の幅291） | 行24〜28・30〜57で作成済み（行29は公式から商品削除で画像なし） |
+| GHOSPELL | なし（右の全身写真をそのまま使う）。境目用に `templates/GHOSPELL背景ぼかし.svg` | `templates/GHOSPELLロゴ.svg`（700px基準の幅289） | 行58〜60・62・63で作成済み（行61は公式から商品削除で画像なし） |
 | その他 | `templates/` の「テンプレ」画像はロゴが背景に焼き込まれている | — | 背景とロゴを分けて書き出してもらう必要あり |
 
 ## 未決定（指示待ち）
 
 - 靴、バッグ、アクセサリーのルール
-- テンプレートがないブランド（GHOSPELL など）の扱い
+- テンプレートがないブランドの扱い
