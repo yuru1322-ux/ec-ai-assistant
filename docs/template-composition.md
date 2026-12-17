@@ -189,6 +189,7 @@ npm run compose -- 9 --swap     # カラバリの左右の色を入れ替え（1
 - Vivienne Westwood バッグ（行67）：背景は洋服と同じ女性入りの `templates/vivienne westwood背景.png`（12/17 ユーザー指示）。画像は `01_main.png`。
   単品で別の背景を使う場合は `brands.json` の `product.background` で指定できる。
 - BOTTEGA VENETA 靴（行80）：背景 `templates/BOTTEGA VENETA背景画像.png`、ロゴ幅 `logoWidth700` 214（見本がないので MONCLER 程度の大きさ）。画像は `01_main.jpg`（N列 NET-A-PORTER）。
+- 80行目は12/17ユーザー指示で**右に着用モデル（04_sub、全身を画面の高さの98%で頭から足先まで、中心は左から80%）**を追加。商品01は左寄せ（幅62%まで、底は下から5%）、ロゴはモデルより左の空きの中央・上から7.5%。一時スクリプトで作成（composer は未対応）。単品だけの版は `template_01_単品.jpg` に残した。
 - 単品レイアウトの Real-ESRGAN 拡大は、元画像の幅が1400px未満のときだけ行う（NAP の2000px画像を4倍にすると1時間以上かかったため）。
 - 背景素材に透過部分がある場合（BOTTEGA VENETA）は白で埋めてから使う（JPEG保存で黒くなり、背景が暗く沈んだため）。
 
