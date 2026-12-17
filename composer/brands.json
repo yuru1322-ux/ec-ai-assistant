@@ -48,5 +48,37 @@
     "images": {
       "main": "01_main.jpg"
     }
+  },
+  "moncler": {
+    "name": "MONCLER",
+    "background": "templates/MONCLER背景.png",
+    "logo": "templates/MONCLERロゴ.svg",
+    "logoWidth700": 537,
+    "images": {
+      "close": "02_sub.jpg",
+      "full": "06_sub.jpg"
+    }
+  },
+  "viviennewestwood": {
+    "name": "Vivienne Westwood",
+    "background": "templates/vivienne westwood背景.png",
+    "logo": "templates/vivienne westwoodロゴ.svg",
+    "logoWidth700": 130,
+    "images": {
+      "close": "02_sub.jpg",
+      "full": "06_sub.jpg"
+    },
+    "product": {
+      "image": "01_main.png"
+    }
+  },
+  "bottegaveneta": {
+    "name": "BOTTEGA VENETA",
+    "background": "templates/BOTTEGA VENETA背景画像.png",
+    "logo": "templates/BOTTEGA VENETAロゴ.svg",
+    "logoWidth700": 214,
+    "product": {
+      "image": "01_main.jpg"
+    }
   }
 }

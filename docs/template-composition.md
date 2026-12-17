@@ -164,6 +164,34 @@ npm run compose -- 9 --swap     # カラバリの左右の色を入れ替え（1
   - 行83：ショップの着用写真（`06_sub.jpg`）
 - ブランドにロゴは入れない（見本どおり）。
 
+## MONCLER・Vivienne Westwood（洋服）
+
+2026-12-17 ユーザー指示「これまでの他ブランドの生成画像を参考に作成」。配置は洋服（基本ルール）のまま。行66〜79で作成。
+
+- 背景素材は「背景画像」と「ぼかし」に分かれて届いたので、見本のテンプレート（`templates/参考/… テンプレ.png`）と同じ見た目になる位置・大きさで重ね、
+  1400×1400 の `templates/MONCLER背景.png`・`templates/vivienne westwood背景.png` に書き出して使う。
+- ロゴの大きさは見本テンプレート上の大きさ（700px 上で MONCLER 幅148、Vivienne Westwood 幅115）。SVG の余白込みで `logoWidth700` を決めた（537／130）。
+- 画像は Mytheresa の並び（01 商品のみ、02 口元〜太もものモデル、03 あご下のアップ、06 全身）。**アップは02、全身は06**（`brands.json` の `images`）。
+  03は横幅が広く、右のモデルと大きく重なったので使わない（MONCLER 見本のアップも口元〜太もも）。
+- アップは引きの写真を優先する（12/17 ユーザー指示「左の画像をもう少し引きで」）。`rows.json` の指定：
+  70・71はアップも02（ジャケット・カーディガンを羽織った姿）。72・75・77はアップに02の上55%（`closeKeepTop` 0.55）、全身は後ろ姿（72・77は05、75は06）。
+  79はアップに02の上半分（0.5）・全身08。
+- スカート・パンツ（69・76・78）は「ボトムス・スカート」の配置で一時スクリプトで作成：右は正面の全身（02）、左は
+  78＝03（腰から下）、76＝後ろ姿の全身（06）の胸から下。
+  69（スカート）は12/17ユーザー指示で、05（後ろ姿）を左右反転して拡大し、**画面の下端が膝あたり**になるよう配置（ジャケットの裾〜スカートが画面中央）。
+  拡大率は「腰上〜ふくらはぎが画面の高さ」程度。下にずらすと上端の切れ目が浮くので、上半身まで残して上端は画面の上端に合わせる。
+  ロゴは右のモデルの手前ぎりぎり（間隔1%）まで右へ寄せ、左のモデルはロゴにかからない範囲（間隔1%）でできるだけ右へ寄せる（左の見切れ46px）。76は前向きの案を `template_01_候補b.jpg` として残した。
+
+## Vivienne Westwood（バッグ）・BOTTEGA VENETA（靴）
+
+2026-12-17。RICK OWENS 靴と同じ単品レイアウト（`layouts/product.js`）。着用画像がないため Tiffany 型は使わない。
+
+- Vivienne Westwood バッグ（行67）：背景は洋服と同じ女性入りの `templates/vivienne westwood背景.png`（12/17 ユーザー指示）。画像は `01_main.png`。
+  単品で別の背景を使う場合は `brands.json` の `product.background` で指定できる。
+- BOTTEGA VENETA 靴（行80）：背景 `templates/BOTTEGA VENETA背景画像.png`、ロゴ幅 `logoWidth700` 214（見本がないので MONCLER 程度の大きさ）。画像は `01_main.jpg`（N列 NET-A-PORTER）。
+- 単品レイアウトの Real-ESRGAN 拡大は、元画像の幅が1400px未満のときだけ行う（NAP の2000px画像を4倍にすると1時間以上かかったため）。
+- 背景素材に透過部分がある場合（BOTTEGA VENETA）は白で埋めてから使う（JPEG保存で黒くなり、背景が暗く沈んだため）。
+
 ## ボトムス・スカート（配置の考え方）
 
 2026-12-09 ユーザー指示（Sister Jane 52行目ジーンズで決定）。ボトムスやスカートはこの配置が望ましい。
@@ -188,9 +216,12 @@ npm run compose -- 9 --swap     # カラバリの左右の色を入れ替え（1
 | Sister Jane | `templates/Sister Jane背景.png`（1856×1856） | `templates/Sister Janeロゴ.svg`（ドット文字＋影、700px基準の幅291） | 行24〜28・30〜57で作成済み（行29は公式から商品削除で画像なし） |
 | GHOSPELL | なし（右の全身写真をそのまま使う）。境目用に `templates/GHOSPELL背景ぼかし.svg` | `templates/GHOSPELLロゴ.svg`（700px基準の幅289） | 行58〜60・62・63で作成済み（行61は公式から商品削除で画像なし） |
 | RICK OWENS | `templates/RICK OWENS背景.jpg`（1400×1400） | `templates/RICK OWENSロゴ.svg`（700×700のキャンバス全体） | 靴（単品レイアウト）。行64・65で作成済み |
+| MONCLER | `templates/MONCLER背景.png`（背景画像＋ぼかしを合成） | `templates/MONCLERロゴ.svg`（700×700のキャンバス） | 行66で作成 |
+| Vivienne Westwood | `templates/vivienne westwood背景.png`（洋服） | `templates/vivienne westwoodロゴ.svg` | 行67〜79で作成 |
+| BOTTEGA VENETA | `templates/BOTTEGA VENETA背景画像.png` | `templates/BOTTEGA VENETAロゴ.svg` | 行80（靴）で作成 |
 | その他 | `templates/` の「テンプレ」画像はロゴが背景に焼き込まれている | — | 背景とロゴを分けて書き出してもらう必要あり |
 
 ## 未決定（指示待ち）
 
-- 靴（RICK OWENS 以外）、バッグ、アクセサリーのルール
+- 靴・バッグ（RICK OWENS・Tiffany・VWバッグ・BOTTEGA 以外）、アクセサリーのルール
 - テンプレートがないブランドの扱い

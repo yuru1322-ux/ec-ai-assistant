@@ -89,10 +89,41 @@
     "handle": "poise-jacquard-mini-dress",
     "closeKeepTop": 0.85
   },
-  "_comment": "行ごとの画像指定（ブランドの基本と違う画像・大きさを使う行だけ）。handle（A列URLの商品名部分）が一致する行にだけ使う。close/full＝使う画像、closeKeepTop＝アップに使う画像の上から何割を残すか、closeHeight＝この行だけのアップの高さ（画面比）。Sister Jane は01が膝下まで（0.72）・膝上まで（0.85）の行は、41行目（全身の01を0.6）と顔の大きさがそろうように残す範囲を広げている。52行目は01・05とも顔がなく01ではロゴが入らないため、05を高さいっぱいで使う（2026-12-07）。",
   "60": {
     "handle": "shannon-zebra-jacket",
     "closeKeepTop": 0.72
+  },
+  "70": {
+    "handle": "vivienne-westwood-mona-tartan-wool-and-cotton-corset-multicoloured-p01256512",
+    "close": "02_sub.jpg"
+  },
+  "71": {
+    "handle": "vivienne-westwood-diamond-argyle-lame-sweater-pink-p01256508",
+    "close": "02_sub.jpg"
+  },
+  "72": {
+    "handle": "vivienne-westwood-sunday-draped-tartan-minidress-purple-p01256535",
+    "close": "02_sub.jpg",
+    "closeKeepTop": 0.55,
+    "full": "05_sub.jpg"
+  },
+  "75": {
+    "handle": "vivienne-westwood-sunday-antagonist-draped-midi-dress-black-p01256536",
+    "close": "02_sub.jpg",
+    "closeKeepTop": 0.55,
+    "full": "06_sub.jpg"
+  },
+  "77": {
+    "handle": "vivienne-westwood-gathered-crepe-de-chine-gown-blue-p01185951",
+    "close": "02_sub.jpg",
+    "closeKeepTop": 0.55,
+    "full": "05_sub.jpg"
+  },
+  "79": {
+    "handle": "vivienne-westwood-sunday-draped-tartan-maxi-dress-purple-p01256538",
+    "full": "08_sub.jpg",
+    "close": "02_sub.jpg",
+    "closeKeepTop": 0.5
   },
   "82": {
     "handle": "tiffany-womens--padded-tote-bag-890824#colcode=89082418",
@@ -101,5 +132,6 @@
   "83": {
     "handle": "tiffany-womens--padded-tote-bag-890824#colcode=89082411",
     "wear": "06_sub.jpg"
-  }
+  },
+  "_comment": "行ごとの画像指定（ブランドの基本と違う画像・大きさを使う行だけ）。handle（A列URLの商品名部分）が一致する行にだけ使う。close/full＝使う画像、closeKeepTop＝アップに使う画像の上から何割を残すか、closeHeight＝この行だけのアップの高さ（画面比）。Sister Jane は01が膝下まで（0.72）・膝上まで（0.85）の行は、41行目（全身の01を0.6）と顔の大きさがそろうように残す範囲を広げている。52行目は01・05とも顔がなく01ではロゴが入らないため、05を高さいっぱいで使う（2026-12-07）。"
 }

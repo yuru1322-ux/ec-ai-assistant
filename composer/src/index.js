@@ -105,10 +105,15 @@ async function composeRow(item, override) {
     if (!brand.product) return { skip: `カテゴリー「${item.category.trim()}」のルールが${brand.name}では未定義` };
     const src = path.join(dir, override.full || brand.product.image || '01_main.jpg');
     if (!fs.existsSync(src)) return { skip: `${path.basename(src)} がありません` };
-    const { layers, report } = await product.layout({ size: SIZE, product: await cutout(await upscale(src)), logo: await logoAt(brand) });
+    // Only small shop photos (RICK OWENS 832×1109) need upscaling; large ones (NET-A-PORTER 2000px) are used as they are.
+    const { width: srcW } = await sharp(src).metadata();
+    const productSrc = srcW < 1400 ? await upscale(src) : src;
+    const { layers, report } = await product.layout({ size: SIZE, product: await cutout(productSrc), logo: await logoAt(brand) });
     const out = path.join(dir, OUTPUT_NAME);
-    await sharp(path.join(ROOT, brand.background))
-      .resize(SIZE, SIZE, { fit: 'cover', kernel: 'lanczos3' })
+    await sharp(path.join(ROOT, brand.product.background || brand.background))
+      .flatten({ background: '#ffffff' })
+      .flatten({ background: '#ffffff' })
+    .resize(SIZE, SIZE, { fit: 'cover', kernel: 'lanczos3' })
       .composite(layers)
       .jpeg({ quality: 95, chromaSubsampling: '4:4:4' })
       .toFile(out);
@@ -171,6 +176,7 @@ async function composeRow(item, override) {
   report.closeHeightPct = Math.round((closeH / SIZE) * 100);
   const out = path.join(dir, OUTPUT_NAME);
   await sharp(path.join(ROOT, brand.background))
+    .flatten({ background: '#ffffff' })
     .resize(SIZE, SIZE, { fit: 'cover', kernel: 'lanczos3' })
     .composite(layers)
     .jpeg({ quality: 95, chromaSubsampling: '4:4:4' })
