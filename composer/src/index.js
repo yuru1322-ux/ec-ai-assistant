@@ -160,12 +160,14 @@ async function composeRow(item, override) {
       .png().toBuffer();
     close = await sharp(top).trim({ threshold: 1 }).png().toBuffer();
   }
+  // closeFlip: mirror the close-up left-right (rows.json), e.g. so the model faces the logo.
+  if (picks.closeFlip) close = await sharp(close).flop().png().toBuffer();
   // Close-ups with the face in frame (Sister Jane) are wider than chin-cropped ones: when they do
   // not leave room for the logo at full height, shrink them step by step (down to 80%).
   let placed, closeH = Math.round(SIZE * (picks.closeHeight || brand.closeHeight || 1));
   for (;;) {
     const opts = { closeH, logoCenter: !!brand.logoCenter, closeAlignTop: !!brand.closeAlignTop };
-    if (brand.closeMaxCrop) opts.closeMaxCrop = brand.closeMaxCrop;
+    if (picks.closeMaxCrop || brand.closeMaxCrop) opts.closeMaxCrop = picks.closeMaxCrop || brand.closeMaxCrop;
     if (brand.logoMaxTop) opts.logoMaxTop = brand.logoMaxTop;
     try { placed = await clothing.layout({ size: SIZE, close, full, logo, ...opts }); break; } catch (e) {
       if (e.code !== 'LOGO_NO_ROOM' || !brand.closeShrink || closeH - 14 < SIZE * 0.7) throw e;

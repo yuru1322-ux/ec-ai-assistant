@@ -80,5 +80,11 @@
     "product": {
       "image": "01_main.jpg"
     }
+  },
+  "hobbslondon": {
+    "name": "HOBBS LONDON",
+    "background": "templates/HOBBS LONDON背景.png",
+    "logo": "templates/HOBBA LONDONロゴ.svg",
+    "logoWidth700": 146
   }
 }
