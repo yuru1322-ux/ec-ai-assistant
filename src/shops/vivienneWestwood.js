@@ -30,7 +30,7 @@ const DETAIL_FIELDS = [
 function isVivienneWestwoodUrl(url) {
   try {
     const parsed = new URL(url);
-    return parsed.hostname === VIVIENNE_HOST && parsed.pathname.startsWith('/en-gb/');
+    return parsed.hostname === VIVIENNE_HOST && /^\/en-(gb|fr)\//.test(parsed.pathname);
   } catch (_) {
     return false;
   }
@@ -443,6 +443,8 @@ async function extractVivienneWestwoodProductDetails(page, pageUrl) {
     const modelInfo = firstFeatureValue(features, /\bmodel\b.*\b(wearing|size|cm|ft|')/i);
     const returnNotes = firstFeatureValue(features, /\b(do not accept returns|cannot be returned|returns on earring|pierced earrings)\b/i);
 
+    const localeOf = (value) => ((String(value || '').match(/\/en-(gb|fr)\//i) || [])[1] || '').toLowerCase();
+
     const result = {
       name: clean(jsonLd.name) || textBySelector(['h1', '[class*="product"][class*="name"]']) || meta(['meta[property="og:title"]']),
       brand: jsonBrand || 'Vivienne Westwood',
@@ -469,7 +471,7 @@ async function extractVivienneWestwoodProductDetails(page, pageUrl) {
       careInstructions: formatLongText(blocks.careInstructions),
       returnNotes,
       category: urlInfo.category || meta(['meta[property="product:category"]']),
-      detailSource: 'vivienne-westwood-en-gb',
+      detailSource: `vivienne-westwood-en-${localeOf(pageUrl) || 'gb'}`,
       extractionLog: {
         color: {
           value: color,
@@ -479,8 +481,17 @@ async function extractVivienneWestwoodProductDetails(page, pageUrl) {
       warnings: []
     };
 
-    if (currency && currency !== 'GBP') {
-      result.warnings.push(`Vivienne Westwood UK page currency is not GBP: ${currency}`);
+    // The site redirects by visitor location (e.g. a VPN set to London turns an
+    // en-fr URL into en-gb), so check that the page we ended up on is the
+    // locale the sheet asked for and that its currency matches that locale.
+    const requestedLocale = localeOf(pageUrl);
+    const loadedLocale = localeOf(location.pathname);
+    const expectedCurrency = { gb: 'GBP', fr: 'EUR' }[requestedLocale] || 'GBP';
+    if (requestedLocale && loadedLocale && requestedLocale !== loadedLocale) {
+      result.warnings.push(`Vivienne Westwood page redirected from en-${requestedLocale} to en-${loadedLocale}`);
+    }
+    if (currency && currency !== expectedCurrency) {
+      result.warnings.push(`Vivienne Westwood en-${requestedLocale || 'gb'} page currency is not ${expectedCurrency}: ${currency}`);
     }
 
     for (const field of detailFields) {

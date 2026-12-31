@@ -288,6 +288,17 @@ async function scrapeProductPage(page, url) {
       : isFlannelsUrl(url)
         ? await extractFlannelsProductDetails(page)
         : null;
+  if (isVivienne && shopProductDetails) {
+    const redirect = (shopProductDetails.warnings || []).find((w) => /redirected from/.test(w));
+    if (redirect) {
+      const to = (redirect.match(/to (en-\w+)/) || [])[1] || '別地域';
+      return {
+        shouldStop: true,
+        status: `要確認：Vivienne Westwoodページが${to}に転送されました（VPNの地域を確認）`,
+        reason: redirect
+      };
+    }
+  }
   if (isFlannelsUrl(url)) {
     ({ imageSources: shopImageSources, details: shopProductDetails } = await applyFlannelsColcode(page, url, shopImageSources, shopProductDetails));
   }
